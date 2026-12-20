@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#173b67">
+<title>ASHA TRICHY TEAM | Home Loan Calculator</title>
+<style>
+:root{font-family:Arial,sans-serif;color:#172033;background:#f2f5f9}*{box-sizing:border-box}body{margin:0;padding:16px}.wrap{max-width:640px;margin:auto}header{background:#173b67;color:#fff;text-align:center;padding:22px 16px;border-radius:16px}header small{letter-spacing:2px;font-weight:bold}h1{font-size:24px;margin:9px 0 4px}header p{margin:0;font-size:14px}.card{background:#fff;border:1px solid #dce3ed;border-radius:14px;padding:16px;margin-top:14px}.tabs,.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}button{font-size:15px;padding:13px;border:1px solid #cbd5e1;border-radius:9px;background:#fff;color:#172033;cursor:pointer}.active,.primary{background:#173b67;color:#fff;border-color:#173b67;font-weight:bold}.primary{width:100%;margin-top:15px}label{display:block;font-size:13px;font-weight:600;color:#334155}.full{grid-column:1/-1}input{width:100%;margin-top:6px;padding:12px;border:1px solid #cbd5e1;border-radius:8px;font-size:16px}.result{text-align:center;border:2px solid #173b67}.muted{font-size:13px;color:#64748b}.amount{font-size:32px;font-weight:800;color:#173b67;margin:9px 0 17px}.metrics{display:grid;grid-template-columns:1fr 1fr;gap:14px;text-align:left}.metrics span{display:block;color:#64748b;font-size:12px;margin-bottom:4px}.metrics strong{font-size:16px}.error{color:#b42318;font-size:13px;margin-top:10px}.note{font-size:12px;line-height:1.5;color:#64748b}footer{text-align:center;font-weight:bold;padding:18px 0 8px}@media(max-width:390px){.grid{grid-template-columns:1fr}.full{grid-column:auto}.amount{font-size:28px}}
+</style>
+</head>
+<body><main class="wrap">
+<header><small>ASHA HOME LOANS</small><h1>ASHA TRICHY TEAM</h1><p>Home Loan Eligibility Calculator</p></header>
+<section class="card">
+<div class="tabs"><button id="salaryTab" class="active" type="button">Salaried</button><button id="selfTab" type="button">Self-Employed</button></div>
+<div class="grid" style="margin-top:15px">
+<label class="full"><span id="incomeLabel">Net Monthly Salary (₹)</span><input id="income" type="number" min="1" value="60000" inputmode="decimal"></label>
+<label>FOIR (%)<input id="foir" type="number" min="1" max="100" value="70" step="0.5" inputmode="decimal"></label>
+<label>Interest Rate (% p.a.)<input id="rate" type="number" min="0.01" max="50" value="8.5" step="0.05" inputmode="decimal"></label>
+<label>Personal Loan EMI (₹)<input id="personal" type="number" min="0" value="5000" inputmode="decimal"></label>
+<label>Other Existing EMI (₹)<input id="other" type="number" min="0" value="3000" inputmode="decimal"></label>
+<label class="full">Loan Tenure (Years)<input id="years" type="number" min="1" max="40" value="20" inputmode="numeric"></label>
+</div>
+<button class="primary" id="calculate" type="button">CALCULATE ELIGIBILITY</button>
+</section>
+<section class="card result" aria-live="polite"><div class="muted">ESTIMATED HOME LOAN ELIGIBILITY</div><div class="amount" id="loan">₹39.17 Lakhs</div>
+<div class="metrics">
+<div><span>Maximum FOIR EMI</span><strong id="maxEmi">₹42,000</strong></div>
+<div><span>Existing EMI</span><strong id="existing">₹8,000</strong></div>
+<div><span>Available EMI</span><strong id="available">₹34,000</strong></div>
+<div><span>EMI per ₹1 lakh</span><strong id="factor">₹868</strong></div>
+</div><p style="text-align:left;font-size:14px">Estimated EMI for eligible loan: <strong id="finalEmi">₹34,000</strong></p><div id="error" class="error" role="status"></div></section>
+<section class="card"><strong>Calculation method</strong><p class="note">Eligible monthly income × FOIR = Maximum permitted EMI.<br>Maximum permitted EMI − Existing EMIs = Available EMI.<br>Available EMI ÷ EMI per ₹1 lakh × ₹1 lakh = Estimated loan eligibility.</p><button id="reset" type="button" style="width:100%">Reset calculator</button></section>
+<footer>ASHA TRICHY TEAM<br><span class="muted">Learn • Calculate • Grow Together</span></footer>
+<p class="note">For training and indicative calculations only. For salaried customers, enter eligible net monthly salary. For self-employed customers, enter monthly net income assessed by Credit from applicable financials and business cash flows—not gross turnover. FOIR must follow the applicable Asha Home Loans product policy. Actual eligibility and sanction are subject to credit, legal, technical, LTV and other checks.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);let mode='salary';
+function money(n){return '₹'+Math.round(n).toLocaleString('en-IN')}
+function setMode(m){mode=m;$('salaryTab').classList.toggle('active',m==='salary');$('selfTab').classList.toggle('active',m==='self');$('incomeLabel').textContent=m==='salary'?'Net Monthly Salary (₹)':'Credit-Assessed Monthly Net Income (₹)';calculate()}
+function calculate(){const income=Number($('income').value),foir=Number($('foir').value),personal=Number($('personal').value),other=Number($('other').value),rate=Number($('rate').value),years=Number($('years').value);$('error').textContent='';
+if(![income,foir,personal,other,rate,years].every(Number.isFinite)||income<=0||foir<=0||foir>100||personal<0||other<0||rate<=0||rate>50||years<1||years>40){$('loan').textContent='Check inputs';$('error').textContent='Please enter valid values. Income and interest rate must be positive; EMIs cannot be negative.';return}
+const max=income*foir/100,existing=personal+other,available=max-existing,r=rate/1200,n=years*12,factor=r/(1-Math.pow(1+r,-n)),loan=Math.max(0,available)/factor;
+$('maxEmi').textContent=money(max);$('existing').textContent=money(existing);$('available').textContent=money(Math.max(0,available));$('factor').textContent=money(factor*100000);$('loan').textContent=available>0?'₹'+(loan/100000).toFixed(2)+' Lakhs':'₹0';$('finalEmi').textContent=money(Math.max(0,available));if(available<=0)$('error').textContent='No additional EMI capacity after existing obligations.'}
+$('salaryTab').addEventListener('click',()=>setMode('salary'));$('selfTab').addEventListener('click',()=>setMode('self'));$('calculate').addEventListener('click',calculate);
+$('reset').addEventListener('click',()=>{$('income').value=60000;$('foir').value=70;$('personal').value=5000;$('other').value=3000;$('rate').value=8.5;$('years').value=20;setMode('salary')});calculate();
+</script></body></html>
